@@ -1,0 +1,9 @@
+{
+  "name": "tubesniper-ai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TubeSniper AI: the best recent YouTube videos on any topic, read for you, ranked into the tips most creators agree on.",
+  "scripts": { "test": "node --test tests/*.test.mjs" },
+  "dependencies": { "@netlify/blobs": "^11.1.12" }
+}

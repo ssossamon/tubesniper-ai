@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TubeSniper AI: the best recent YouTube videos on any topic, read and ranked for you</title>
+<meta name="description" content="Type a topic. TubeSniper AI finds the best recent YouTube videos, reads their transcripts and ranks the tips most creators agree on, with a link to the moment each one is said.">
+<meta name="theme-color" content="#0f172a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23f05a0a' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23f05a0a'/%3E%3Cpath d='M16 1v8M16 23v8M1 16h8M23 16h8' stroke='%23f05a0a' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f6f7fb; --bg2:#ffffff; --card:#ffffff; --line:#e4e7ef; --text:#0f172a; --muted:#64748b; --soft:#f1f3f8;
+    --shadow:0 1px 2px rgba(15,23,42,.04),0 4px 16px rgba(15,23,42,.06);
+    --accent:#f05a0a; --accent2:#ff8a3d; --ok:#16a34a; --bad:#dc2626; --r:14px;
+    --font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; --side:260px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--font)}
+  button,select,input,textarea{font:inherit;color:inherit}
+  a{color:var(--accent)}
+  .app{display:flex;min-height:100vh}
+  /* sidebar */
+  .side{width:var(--side);flex:0 0 var(--side);background:var(--bg2);border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+  .brand{display:flex;align-items:center;gap:10px;padding:18px 18px 16px;border-bottom:1px solid var(--line)}
+  .wordmark{font-weight:800;font-size:19px;letter-spacing:-.2px}.wordmark .s{color:var(--accent)}
+  .nav{padding:12px 10px;display:flex;flex-direction:column;gap:4px}
+  .nav-label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);padding:10px 10px 4px}
+  .nav button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:10px;padding:10px 12px;color:var(--muted);cursor:pointer;font-weight:500}
+  .nav button:hover{background:var(--soft);color:var(--text)}
+  .nav button.active{background:#fff4ec;border-color:#ffd9c2;color:var(--accent);font-weight:600}
+  .tier{margin:auto 16px 16px;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:13px;color:var(--muted)}
+  .tier b{color:var(--text)}
+  /* main */
+  .main{flex:1;min-width:0;padding:28px 34px 60px}
+  .view{display:none;max-width:1180px}.view.on{display:block}
+  h1{font-size:28px;margin:0 0 6px;letter-spacing:-.4px}.lead{color:var(--muted);margin:0 0 22px;max-width:760px}
+  h2{font-size:18px;margin:0 0 12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px 22px;margin-bottom:16px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:#fff;text-decoration:none;color:var(--text)}
+  .btn:hover{border-color:var(--accent)}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 4px 14px rgba(240,90,10,.25)}
+  .btn-primary:hover{background:#d94f06}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn-sm{padding:7px 12px;font-size:13px}
+  label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:4px}
+  input[type=text],input[type=url],input[type=email],input[type=password],input[type=number],select,textarea{width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  textarea{min-height:120px;resize:vertical;line-height:1.5}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(240,90,10,.15)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 160px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  /* stepper */
+  .steps{display:flex;gap:6px;margin:0 0 18px;flex-wrap:wrap}
+  .steps button{flex:1 1 150px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;cursor:pointer;color:var(--muted);font-size:13px}
+  .steps button b{display:block;color:var(--text);font-size:14px}
+  .steps button.on{border-color:var(--accent);background:#fff4ec}.steps button.done b::after{content:" ✓";color:var(--ok)}
+  .build{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:22px;align-items:start}
+  .pane{display:none}.pane.on{display:block}
+  .preview{position:sticky;top:20px}
+  .preview .frame{width:400px;height:620px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;box-shadow:var(--shadow)}
+  .preview iframe{width:100%;height:100%;border:0}
+  .preview .cap{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
+  .types{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .type{border:2px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;background:#fff;text-align:left}
+  .type b{display:block;margin-bottom:4px}.type span{font-size:13px;color:var(--muted)}
+  .type.on{border-color:var(--accent);background:#fff8f3}
+  .type .lock{float:right;font-size:11px;color:var(--muted)}
+  .mono{font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:420px;white-space:pre}
+  .errs{margin:8px 0 0;padding:0;list-style:none;font-size:13px}.errs li{color:var(--bad);margin:3px 0}
+  .pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+  .pill.warn{background:#fff4e5;color:#9a4a00}.pill.ok{background:#e9f8ef;color:var(--ok)}
+  .checks{list-style:none;padding:0;margin:0}.checks li{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .checks li::before{content:"✓ ";color:var(--ok);font-weight:800}.checks li.no::before{content:"✗ ";color:var(--bad)}
+  .bar{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+  .status{font-size:13px;color:var(--muted);min-height:1.2em;margin-top:8px}
+  .status.err{color:var(--bad)}
+  .gatebox{border:1px dashed #ffbe95;background:#fff8f3;border-radius:12px;padding:14px;margin:10px 0;font-size:14px}
+  table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+  .plans{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .plan{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff}.plan.me{border-color:var(--accent);background:#fff8f3}
+  .plan .btn{width:100%;margin-top:10px;text-align:center;text-decoration:none;display:block}.plan h3{margin:0}.plan .price{font-size:24px;font-weight:800;margin:6px 0}.plan ul{padding-left:18px;font-size:13.5px;color:#334155}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .lpreview{width:100%;height:420px;border:1px solid var(--line);border-radius:12px}
+  @media (max-width:1100px){.build{grid-template-columns:1fr}.preview{position:static}.preview .frame{margin:0 auto}.plans{grid-template-columns:1fr 1fr}}
+  @media (max-width:760px){.app{flex-direction:column}.side{width:100%;flex:none;height:auto;position:static;border-right:0;border-bottom:1px solid var(--line)}
+    .nav{flex-direction:row;overflow-x:auto;padding:8px}.nav-label,.tier{display:none}.nav button{white-space:nowrap;width:auto}
+    .main{padding:18px}.types,.grid2,.plans{grid-template-columns:1fr}.preview .frame{width:100%}}
+
+  .vlist{display:grid;gap:8px;max-height:620px;overflow:auto;padding-right:4px}
+  .vrow{display:grid;grid-template-columns:22px 120px minmax(0,1fr) 64px;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff}
+  .vrow.off{opacity:.45}.vrow img{width:120px;height:68px;object-fit:cover;border-radius:8px;background:var(--soft)}
+  .vrow b{display:block;font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .vrow small{color:var(--muted);font-size:12px;display:block;margin-top:3px}
+  .score{font-size:20px;font-weight:800;color:var(--accent);text-align:center}.score small{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.5px}
+  .vrow input{accent-color:var(--accent);width:18px;height:18px}
+  .prog{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;margin:10px 0}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));width:0;transition:width .3s}
+  .log{font:12.5px/1.6 ui-monospace,Consolas,monospace;background:#0f172a;color:#cbd5e1;border-radius:12px;padding:12px 14px;max-height:260px;overflow:auto;white-space:pre-wrap}
+  .tipcard{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;background:#fff}
+  .tipcard h3{margin:0 0 4px;font-size:16px;display:flex;gap:10px;align-items:baseline}.tipcard h3 .n{color:var(--accent);font-weight:800}
+  .tipcard p{margin:4px 0 8px;color:#334155;font-size:14px}
+  .agree{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;background:#fff4ec;color:var(--accent);margin-left:auto;white-space:nowrap}
+  .src{display:inline-flex;gap:6px;align-items:center;font-size:12px;border:1px solid var(--line);border-radius:99px;padding:3px 10px;margin:3px 4px 0 0;color:var(--text);text-decoration:none;background:var(--soft)}
+  .src:hover{border-color:var(--accent)}
+  .kw{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer;font-size:13px}
+  .chips button.on{border-color:var(--accent);background:#fff4ec;color:var(--accent);font-weight:700}
+  .dig{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+  .dig b{display:block}.dig small{color:var(--muted)}
+  .conn{display:flex;gap:10px;align-items:center;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px}
+  .conn.ok{background:#e9f8ef;color:#166534}.conn.no{background:#fff4e5;color:#9a4a00}
+  @media print{.side,.no-print,.steps{display:none!important}.main{padding:0}.view{display:none}#v-dig.on{display:block}.pane{display:none}#p5{display:block}.card{box-shadow:none;border:0}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="#f05a0a" stroke-width="3"/><circle cx="16" cy="16" r="3" fill="#f05a0a"/><path d="M16 1v8M16 23v8M1 16h8M23 16h8" stroke="#f05a0a" stroke-width="3"/></svg>
+      <div class="wordmark">Tube<span class="s">Sniper</span> AI</div>
+    </div>
+    <nav class="nav" aria-label="Main menu">
+      <div class="nav-label">Research</div>
+      <button data-view="dig" class="active">＋ New dig</button>
+      <button data-view="digs">▦ My digs</button>
+      <button data-view="compare">⇄ Compare digs</button>
+      <button data-view="companion">🧩 Chrome companion</button>
+      <div class="nav-label">Account</div>
+      <button data-view="settings">⚙ Settings</button>
+      <button data-view="plans">★ Plans &amp; license</button>
+      <button data-view="guide">? How it works</button>
+    </nav>
+    <div class="tier" id="tierBox"></div>
+  </aside>
+
+  <main class="main">
+    <!-- NEW DIG -->
+    <section class="view on" id="v-dig">
+      <h1>Dig the best YouTube videos on any topic</h1>
+      <p class="lead">Type a topic. TubeSniper finds the strongest recent videos, reads them, and ranks the tips most creators agree on, each with a link to the moment it's said.</p>
+      <div id="connBox"></div>
+      <div class="steps" id="steps">
+        <button data-step="1" class="on"><span>Step 1</span><b>Search</b></button>
+        <button data-step="2"><span>Step 2</span><b>Pick videos</b></button>
+        <button data-step="3"><span>Step 3</span><b>Read transcripts</b></button>
+        <button data-step="4"><span>Step 4</span><b>Find the tips</b></button>
+        <button data-step="5"><span>Step 5</span><b>Results</b></button>
+      </div>
+
+      <div class="pane card on" id="p1">
+        <h2>What do you want to learn?</h2>
+        <label class="f" for="kws">Search terms <span class="hint">(one per line, up to 10)</span></label>
+        <textarea id="kws" rows="4" placeholder="youtube seo tips&#10;how to rank youtube videos&#10;youtube titles that get clicks"></textarea>
+        <label class="f" for="goal">What you want from the videos <span class="hint">(optional)</span></label>
+        <input type="text" id="goal" placeholder="What actually gets a small channel its first 1,000 subscribers">
+        <label class="f">How recent</label>
+        <div class="row chips" id="recent"><button data-days="30">Last month</button><button data-days="90" class="on">Last 3 months</button><button data-days="180">Last 6 months</button><button data-days="365">Last year</button><button data-days="1095">Last 3 years</button></div>
+        <label class="f">How many videos to read</label>
+        <div class="row chips" id="howmany"><button data-n="5">5</button><button data-n="10" class="on">10</button><button data-n="20">20</button><button data-n="50">50 <span class="hint">Elite</span></button></div>
+        <div class="bar"><span class="hint" id="limitHint"></span><button class="btn btn-primary" id="searchBtn">Find the videos ›</button></div>
+        <div class="status" id="s1"></div>
+      </div>
+
+      <div class="pane card" id="p2">
+        <h2>The videos it picked <span class="hint" id="pickCount"></span></h2>
+        <p class="hint">Scored on views per day since upload (60%), likes and comments per view (25%) and channel size (15%). Untick any you don't want. Shorts are left out.</p>
+        <div class="vlist" id="vlist"></div>
+        <div class="bar"><button class="btn" data-go="1">‹ Back</button><button class="btn btn-primary" id="readBtn">Read these videos ›</button></div>
+        <div class="status" id="s2"></div>
+      </div>
+
+      <div class="pane card" id="p3">
+        <h2>Reading the transcripts</h2>
+        <p class="hint">The Chrome companion opens each video in a background tab, reads YouTube's transcript panel and closes it. Videos without captions are skipped.</p>
+        <div class="prog"><i id="readProg"></i></div>
+        <div class="log" id="readLog"></div>
+        <div class="bar"><button class="btn" data-go="2">‹ Back</button><button class="btn btn-primary" id="tipsBtn" disabled>Find the tips ›</button></div>
+        <div class="status" id="s3"></div>
+      </div>
+
+      <div class="pane card" id="p4">
+        <h2>Finding the tips</h2>
+        <p class="hint">Your AI reads each transcript and lists its tips, then groups the same advice across videos. Only what the creators say is used.</p>
+        <div class="prog"><i id="tipProg"></i></div>
+        <div class="log" id="tipLog"></div>
+        <div class="status" id="s4"></div>
+      </div>
+
+      <div class="pane" id="p5">
+        <div class="card">
+          <div class="row" style="align-items:flex-start">
+            <div style="flex:3 1 380px"><h2 id="resTitle" style="margin-bottom:4px"></h2><p class="hint" id="resMeta"></p></div>
+            <div class="row no-print" style="flex:2 1 300px;justify-content:flex-end;gap:8px">
+              <button class="btn btn-sm" id="exMd">Markdown</button><button class="btn btn-sm" id="exCsv">CSV</button><button class="btn btn-sm" id="exPdf">PDF report</button>
+              <button class="btn btn-sm" id="exLs">Send to LeadSniper</button><button class="btn btn-sm" id="exOutline">Video outline</button>
+            </div>
+          </div>
+          <div class="status no-print" id="s5"></div>
+        </div>
+        <div id="outlineBox"></div>
+        <h2>What most creators agree on</h2>
+        <div id="groups"></div>
+        <h2 style="margin-top:22px">Worth testing <span class="hint">(said by one creator)</span></h2>
+        <div id="singles"></div>
+        <h2 style="margin-top:22px">The videos read</h2>
+        <div class="card" id="vtable"></div>
+        <p class="hint" id="madeWith">Made with TubeSniper AI · tubesniper-ai.netlify.app</p>
+      </div>
+    </section>
+
+    <!-- MY DIGS -->
+    <section class="view" id="v-digs"><h1>My digs</h1><p class="lead">Every dig you've run is saved in this browser. Open one to see its tips and export it again.</p>
+      <div class="card" id="digList"></div>
+      <div class="row" style="max-width:520px"><button class="btn btn-sm" id="exportAll">Back up all (JSON)</button><label class="btn btn-sm">Restore a backup<input type="file" id="importAll" accept="application/json" hidden></label></div></section>
+
+    <!-- COMPARE -->
+    <section class="view" id="v-compare"><h1>Compare two digs</h1><p class="lead">See which advice holds up across two digs, for example last year against this month. Elite plan.</p>
+      <div class="card"><div class="row"><select id="cmpA"></select><select id="cmpB"></select><button class="btn btn-primary" id="cmpBtn" style="flex:0 0 auto">Compare</button></div><div class="status" id="sCmp"></div></div>
+      <div id="cmpOut"></div></section>
+
+    <!-- COMPANION -->
+    <section class="view" id="v-companion"><h1>Chrome companion</h1><p class="lead">The companion reads YouTube transcripts for your digs, scores any video you're watching in Chrome's side panel, and sends search results straight to a new dig. It's free with every plan.</p>
+      <div class="grid2">
+        <div class="card"><h2>Install it</h2>
+          <p><a class="btn btn-primary" href="companion/tubesniper-companion.zip" download>Download the companion (ZIP)</a></p>
+          <ol style="line-height:1.8;padding-left:20px;margin:0">
+            <li>Unzip it. You get a folder called <b>tubesniper-companion</b>.</li>
+            <li>In Chrome go to <b>chrome://extensions</b> and switch on <b>Developer mode</b>.</li>
+            <li>Press <b>Load unpacked</b> and choose that folder.</li>
+            <li>Pin it. Click its icon on YouTube to open the side panel; right-click the icon for the full page.</li>
+            <li>Reload this page.</li>
+          </ol>
+          <p class="hint" id="compState"></p></div>
+        <div class="card"><h2>What it does</h2>
+          <ul style="line-height:1.8;padding-left:20px;margin:0">
+            <li><b>Reads transcripts</b> for your digs, in your own browser.</li>
+            <li><b>On any video:</b> its views per day, how old it is, and "Add to my basket".</li>
+            <li><b>On a search results page:</b> "Dig these results" sends the videos to a new dig.</li>
+            <li><b>Full page:</b> your basket, your digs and your license key.</li>
+          </ul>
+          <p class="hint">It works only on youtube.com and this site, and only when you press a button.</p></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="v-settings"><h1>Settings</h1><p class="lead">TubeSniper uses your own keys, so there's no monthly fee. Keys stay in this browser.</p>
+      <div class="grid2">
+        <div class="card"><h2>YouTube API key <span class="hint">(free)</span></h2>
+          <p class="hint">Used to find and score videos. About 90 searches a day are free.</p>
+          <ol class="hint" style="line-height:1.7;padding-left:18px;margin:6px 0">
+            <li>Open <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a> in Google Cloud and press <b>Enable</b> (make a project if asked).</li>
+            <li>Go to <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credentials</a> → <b>Create credentials → API key</b>.</li>
+            <li>Paste it here.</li></ol>
+          <input type="password" id="ytKey" autocomplete="off" placeholder="AIza…">
+          <div class="bar"><span></span><button class="btn btn-primary" id="saveYt">Check and save</button></div>
+          <div class="status" id="sYt"></div></div>
+        <div class="card"><h2>Your AI account</h2>
+          <div class="row"><label style="flex:0 0 auto"><input type="radio" name="prov" value="anthropic"> Claude</label><label style="flex:0 0 auto"><input type="radio" name="prov" value="openai"> OpenAI</label></div>
+          <label class="f" for="aiKey">API key</label><input type="password" id="aiKey" autocomplete="off" placeholder="sk-…">
+          <div class="hint" id="keyHelp"></div>
+          <label class="f" for="aiModel">Model</label>
+          <div class="row"><select id="aiModel"></select><button class="btn btn-sm" id="loadModels" style="flex:0 0 auto">Check key and load my models</button></div>
+          <div id="wsWrap"><label class="f" for="aiWs">Anthropic workspace ID <span class="hint">(only if your key needs one)</span></label><input type="text" id="aiWs"></div>
+          <div class="bar"><span></span><button class="btn btn-primary" id="saveAi">Save</button></div>
+          <div class="status" id="sAi"></div></div>
+      </div>
+      <div class="card"><h2>White-label reports <span class="hint">(Agency)</span></h2>
+        <div class="grid2"><div><label class="f" for="wlName">Business name on reports</label><input type="text" id="wlName" placeholder="Your agency or client name"></div>
+        <div><label class="f" for="wlLogo">Logo</label><input type="file" id="wlLogo" accept="image/png,image/jpeg,image/svg+xml"></div></div>
+        <div class="bar"><span class="hint" id="wlHint"></span><button class="btn btn-primary" id="saveWl">Save</button></div><div class="status" id="sWl"></div></div>
+    </section>
+
+    <!-- PLANS -->
+    <section class="view" id="v-plans"><h1>Plans &amp; license</h1><p class="lead">One payment, yours to keep. Paste the key from your purchase email.</p>
+      <div class="plans" id="plans"></div>
+      <div class="card" style="margin-top:16px"><h2>Activate your key</h2><div class="row"><input type="text" id="licKey" placeholder="TSN-PRO-XXXX-XXXX"><button class="btn btn-primary" id="licBtn" style="flex:0 0 auto">Activate</button><button class="btn" id="licOff" style="flex:0 0 auto">Remove key</button></div><div class="status" id="sLic"></div></div>
+    </section>
+
+    <!-- GUIDE -->
+    <section class="view" id="v-guide"><h1>How it works</h1>
+      <div class="card"><ol style="line-height:1.8;margin:0;padding-left:20px">
+        <li><b>Settings:</b> add your free YouTube API key and your Claude or OpenAI key once.</li>
+        <li><b>Chrome companion:</b> install it once. It reads the transcripts in your browser.</li>
+        <li><b>Search:</b> up to 10 search terms, how recent, and how many videos to read.</li>
+        <li><b>Pick:</b> TubeSniper scores every video it finds and shows why. Untick any you don't want.</li>
+        <li><b>Read and find the tips:</b> each transcript is read, every concrete tip is listed with its time, and the same advice is grouped across videos.</li>
+        <li><b>Results:</b> tips ranked by how many creators agree, with links that open each video at that moment. Export, print, or send to LeadSniper.</li></ol>
+        <p class="hint">TubeSniper never downloads videos. It links to every source at the right minute and names the creators.</p></div>
+    </section>
+  </main>
+</div>
+<script src="buy.js"></script>
+<script src="license.js"></script>
+<script src="ai.js"></script>
+<script src="yt.js"></script>
+<script src="prompts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
