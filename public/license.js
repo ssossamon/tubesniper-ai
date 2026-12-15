@@ -17,7 +17,7 @@ var TSLicense = (function () {
   // SECURITY: remove this hash (or move it to a build-time setting) before the files are
   // given to buyers; the license server already recognises the owner key on its own.
   // ==========================================================================
-  var OWNER_SHA256 = '8167b7b97a8ea7fa583acc19554161643e8b4e50dd300ea5a6ba9fed2d745157';
+  var OWNER_SHA256 = 'f3ad4926daf470ad7683025458aad5096d4a3f174401f80b7d9aaaa378b544e4'; // universal Sniper owner key (SHA-256 only)
   var subs = [];
 
   function read() { try { return JSON.parse(localStorage.getItem('tsn_license') || 'null') || { tier: 'free' }; } catch (e) { return { tier: 'free' }; } }

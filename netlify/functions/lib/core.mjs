@@ -4,12 +4,13 @@ import { getStore } from '@netlify/blobs';
 
 export const TIERS = ['pro', 'elite', 'agency'];
 export const RANK = { free: 0, pro: 1, elite: 2, agency: 3 };
-// Scott's owner key, stored only as its SHA-256 hash (the same hash the app checks offline)
-export const OWNER_SHA256 = '8167b7b97a8ea7fa583acc19554161643e8b4e50dd300ea5a6ba9fed2d745157';
+// Scott's universal Sniper owner key: only its SHA-256 (of the trimmed, uppercased key) is kept, in the
+// team-wide Netlify setting SNIPER_OWNER_KEY_SHA256, so one key unlocks every Sniper app.
+export const OWNER_SHA256 = String(process.env.SNIPER_OWNER_KEY_SHA256 || '').trim().toLowerCase();
 
 export const normKey = k => String(k || '').trim().toUpperCase();
 export const sha256 = s => createHash('sha256').update(String(s), 'utf8').digest('hex');
-export const isOwnerKey = k => !!k && sha256(normKey(k)) === OWNER_SHA256;
+export const isOwnerKey = k => !!k && /^[0-9a-f]{64}$/.test(OWNER_SHA256) && sha256(normKey(k)) === OWNER_SHA256;
 export const token = () => randomBytes(16).toString('hex');
 let storeFactory = name => getStore({ name, consistency: 'strong' });
 export const store = name => storeFactory(name);
