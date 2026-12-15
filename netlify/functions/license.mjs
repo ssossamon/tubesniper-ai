@@ -20,7 +20,7 @@ export default async (req, context) => {
     if (raw && /revok|refund/i.test(raw.status || '')) return json({ ok: false, error: 'This key was refunded or turned off.' }, 403);
     const lic = await licenseOf(k);
     if (!lic) return json({ ok: false, error: "That key wasn't found. Check it matches your purchase email." }, 404);
-    return json({ ok: true, tier: lic.tier, owner: lic.owner });
+    return json({ ok: true, tier: lic.tier, owner: lic.owner, ...(lic.source ? { source: lic.source } : {}) });
   }
 
   if (!isOwnerKey(b.owner_key)) return json({ ok: false, error: 'Owner key required.' }, 403);

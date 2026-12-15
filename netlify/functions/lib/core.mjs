@@ -25,10 +25,41 @@ export async function licenseOf(key) {
   const k = normKey(key);
   if (!k) return null;
   if (isOwnerKey(k)) return { tier: 'agency', owner: true };
+  if (k.startsWith('SUITE-')) { const tier = await suiteSniper(k); return tier ? { tier, owner: false, source: 'sniper-suite' } : null; }
   if (!/^[A-Z0-9-]{6,64}$/.test(k)) return null;
   const rec = await store('tsn-licenses').get(k, { type: 'json' }).catch(() => null);
   if (!rec || /revok|refund/i.test(rec.status || '')) return null;
   return { tier: TIERS.includes(rec.tier) ? rec.tier : 'pro', owner: false };
+}
+
+// Sniper Suite keys (SUITE-...) sold in the Sniper Apps Store (StoreSniper on scottsossamon.me). The store says
+// whether the key is active and which plans it holds: "suite-agency" -> agency, "suite" -> elite. Answers are cached
+// for 12 hours (a "no" for 10 minutes); if the store can't be reached, the last good answer keeps working.
+export const SUITE_PRODUCT = 'sniper-suite';
+export async function suiteSniper(key) {
+  const k = normKey(key);
+  if (process.env.STORESNIPER_OFF === '1' || !k.startsWith('SUITE-')) return '';
+  const base = String(process.env.STORESNIPER_URL || 'https://scottsossamon.me').replace(/\/+$/, '');
+  const cache = store('tsn-storesniper'), cacheKey = sha256(k).slice(0, 40);
+  const cached = await cache.get(cacheKey, { type: 'json' }).catch(() => null);
+  const good = c => (c && TIERS.includes(c.tier) ? c.tier : '');
+  if (cached && Date.now() - cached.at < (cached.tier ? 12 * 3600e3 : 10 * 60e3)) return good(cached);
+  let j = null, status = 0;
+  try {
+    const r = await fetch(base + '/wp-json/storesniper/v1/license/validate', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ license_key: k, product: SUITE_PRODUCT }), signal: AbortSignal.timeout(8000),
+    });
+    status = r.status; j = await r.json().catch(() => null);
+  } catch {}
+  if (!j || typeof j.success !== 'boolean' || status === 429 || status >= 500 || j.code === 'rate_limited') return good(cached);
+  let tier = '';
+  if (j.success && (!j.license || !j.license.status || j.license.status === 'active')) {
+    const plans = Array.isArray(j.license && j.license.plans) ? j.license.plans : [];
+    tier = plans.includes('suite-agency') ? 'agency' : 'elite';
+  }
+  await cache.setJSON(cacheKey, { tier, at: Date.now() }).catch(() => {});
+  return tier;
 }
 
 export const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' };
